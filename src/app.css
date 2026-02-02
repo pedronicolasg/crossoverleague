@@ -1,0 +1,355 @@
+@import "tailwindcss";
+
+@theme {
+    --font-press: "Press Start 2P", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+    html,
+    body {
+        font-family: var(--font-press);
+    }
+}
+
+@utility font-press {
+    font-family: var(--font-press);
+}
+
+@utility neo-shadow {
+    box-shadow:
+        0 14px 0 rgba(0, 0, 0, 0.45),
+        0 22px 50px rgba(0, 0, 0, 0.45);
+}
+
+@layer components {
+    .pill {
+        @apply inline-flex items-center gap-2 px-3 py-2 rounded-full;
+        @apply bg-white/5 border border-white/10 text-[10px];
+    }
+
+    .badge-neo {
+        @apply grid place-items-center w-11 h-11 rounded-xl;
+        @apply bg-white/10 border border-white/15;
+        @apply neo-shadow;
+    }
+
+    .step-tag {
+        @apply inline-flex items-center justify-center;
+        @apply w-7 h-7 rounded-lg;
+        @apply bg-white/10 border border-white/15;
+        @apply text-[10px];
+    }
+    .step-tag--a {
+        @apply bg-cyan-400/15 border-cyan-300/30;
+    }
+    .step-tag--b {
+        @apply bg-rose-400/15 border-rose-300/30;
+    }
+
+    .neo-header {
+        @apply flex items-center justify-between gap-4 flex-wrap;
+        @apply p-4 rounded-2xl;
+        @apply bg-black/35 border border-white/10;
+        @apply neo-shadow;
+    }
+    .neo-header--sticky {
+        @apply sticky top-3 z-40;
+    }
+
+    .neo-panel {
+        @apply p-4 rounded-2xl;
+        @apply bg-black/35 border border-white/10;
+        @apply neo-shadow;
+    }
+
+    .neo-panel__title {
+        @apply flex items-center gap-3;
+        @apply text-[12px] sm:text-[13px];
+        @apply pb-3 border-b border-white/10;
+    }
+    .neo-panel__title--big {
+        @apply items-start justify-between gap-3 flex-wrap;
+    }
+
+    .neo-panel--stack {
+        @apply relative;
+        background:
+            radial-gradient(
+                1200px 300px at 10% 0%,
+                rgba(52, 211, 153, 0.1),
+                transparent 60%
+            ),
+            radial-gradient(
+                900px 260px at 90% 30%,
+                rgba(56, 189, 248, 0.1),
+                transparent 55%
+            ),
+            rgba(0, 0, 0, 0.25);
+    }
+
+    .neo-panel--cta {
+        @apply border-2 border-emerald-300/25;
+        background:
+            radial-gradient(
+                900px 240px at 50% 0%,
+                rgba(52, 211, 153, 0.18),
+                transparent 60%
+            ),
+            rgba(0, 0, 0, 0.25);
+    }
+
+    .neo-hint {
+        @apply text-[9px] sm:text-[10px] opacity-80;
+        @apply px-3 py-2 rounded-2xl bg-white/5 border border-white/10;
+        @apply neo-shadow whitespace-nowrap;
+    }
+
+    .neo-card {
+        @apply p-3 rounded-2xl;
+        @apply bg-white/5 border border-white/10;
+    }
+
+    .neo-card--panel {
+        background: linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.06),
+            rgba(255, 255, 255, 0.03)
+        );
+    }
+
+    .neo-card__head {
+        @apply text-[11px] opacity-90;
+        @apply flex items-center;
+    }
+
+    .neo-field {
+        @apply p-3 rounded-2xl;
+        @apply bg-white/5 border border-white/10;
+    }
+
+    .neo-label {
+        @apply text-[10px] opacity-90 mb-2 block;
+    }
+
+    .neo-select,
+    .neo-input {
+        @apply w-full px-3 py-3 rounded-xl;
+        @apply bg-black/40 border border-white/15;
+        @apply text-[11px] outline-none;
+        @apply focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/20;
+    }
+
+    .btn-arcade {
+        @apply inline-flex items-center justify-center;
+        @apply px-5 py-4 rounded-2xl;
+        @apply bg-emerald-400/20 border border-emerald-300/35;
+        @apply text-[11px] sm:text-[12px];
+        @apply neo-shadow;
+        @apply hover:bg-emerald-400/28 hover:border-emerald-200/50;
+        @apply active:translate-y-[2px];
+    }
+    .btn-arcade--xl {
+        @apply px-7 py-5 text-[12px] sm:text-[13px];
+    }
+    .btn-arcade--sm {
+        @apply px-3 py-2 rounded-xl text-[10px];
+    }
+    .btn-arcade--ghost {
+        @apply bg-white/5 border border-white/12;
+        @apply hover:bg-white/8 hover:border-white/20;
+    }
+
+    .retro-title-box {
+        @apply p-5 sm:p-7 rounded-3xl;
+        @apply bg-black/35 border border-white/10;
+        @apply neo-shadow;
+    }
+
+    .team-list {
+        @apply grid gap-2;
+    }
+
+    .team-item {
+        @apply w-full flex items-center gap-3;
+        @apply p-3 rounded-2xl;
+        @apply bg-black/35 border border-white/10;
+        @apply hover:bg-black/50 hover:border-white/18;
+        @apply transition;
+    }
+
+    .team-item--active {
+        @apply border-emerald-200/40 bg-emerald-400/10;
+    }
+
+    .team-item__logo {
+        @apply w-10 h-10 rounded-xl object-cover bg-white/10;
+        @apply border border-white/10;
+    }
+
+    .team-item__name {
+        @apply text-[11px] truncate;
+    }
+
+    .team-item__id {
+        @apply text-[9px] opacity-75 truncate mt-1;
+    }
+
+    .team-item__check {
+        @apply ml-auto opacity-0;
+    }
+
+    .team-item--active .team-item__check {
+        @apply opacity-100 text-emerald-300;
+    }
+
+    .team-list::-webkit-scrollbar {
+        width: 10px;
+    }
+    .team-list::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.14);
+        border-radius: 999px;
+        border: 2px solid rgba(0, 0, 0, 0.45);
+    }
+    .team-list::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.15);
+        border-radius: 999px;
+    }
+
+    .roster-grid {
+        @apply grid gap-2;
+        grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    }
+
+    .roster-grid--compact {
+        grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    }
+
+    .roster-card {
+        @apply p-2 rounded-2xl;
+        @apply bg-black/35 border border-white/10;
+        @apply hover:bg-black/50 hover:border-white/18 transition;
+        @apply text-left;
+    }
+
+    .roster-card--active {
+        @apply border-emerald-200/40 bg-emerald-400/10;
+    }
+
+    .roster-card__img {
+        @apply w-full aspect-square rounded-xl object-cover bg-white/10 border border-white/10;
+    }
+
+    .roster-card__name {
+        @apply text-[9px] mt-2 truncate;
+    }
+
+    .roster-card__meta {
+        @apply text-[8px] opacity-75 mt-1;
+    }
+
+    .mini-slot {
+        @apply p-2 rounded-2xl bg-black/35 border border-white/10;
+    }
+    .mini-slot__tag {
+        @apply text-[8px] opacity-80 mb-2;
+    }
+    .mini-slot__img {
+        @apply w-full aspect-square rounded-xl object-cover bg-white/10 border border-white/10;
+    }
+
+    .hud-logo {
+        @apply w-10 h-10 rounded-2xl object-cover bg-white/10 border border-white/10;
+    }
+    .hud-name {
+        @apply text-[10px] sm:text-[11px] truncate;
+    }
+    .hud-divider {
+        @apply opacity-70;
+    }
+    .hud-score {
+        @apply px-4 py-2 rounded-2xl bg-white/5 border border-white/10 neo-shadow;
+    }
+
+    .hud-mini {
+        @apply flex items-center gap-2;
+        @apply px-3 py-2 rounded-2xl;
+        @apply bg-black/40 border border-white/10;
+        @apply text-[10px] sm:text-[11px];
+        @apply neo-shadow;
+    }
+
+    .hud-mini__team {
+        @apply flex items-center gap-2 min-w-0;
+    }
+
+    .hud-mini__logo {
+        @apply w-7 h-7 sm:w-8 sm:h-8 rounded-xl;
+        @apply object-cover bg-white/10 border border-white/10;
+    }
+
+    .hud-mini__name {
+        @apply max-w-[160px] truncate;
+    }
+
+    .hud-mini__sep {
+        @apply opacity-70;
+    }
+
+    .hud-mini__score {
+        @apply px-2 py-1 rounded-xl;
+        @apply bg-white/5 border border-white/10;
+        @apply neo-shadow;
+    }
+
+    .hud-mini__time {
+        @apply ml-1 px-2 py-1 rounded-xl;
+        @apply bg-white/5 border border-white/10;
+        @apply whitespace-nowrap;
+    }
+
+    .hud-mode {
+        @apply px-3 py-2 rounded-2xl;
+        @apply bg-black/35 border border-white/10;
+        @apply text-[9px] sm:text-[10px];
+        @apply neo-shadow;
+        @apply whitespace-nowrap;
+    }
+
+    .goal-row {
+        @apply flex items-center justify-between gap-3;
+        @apply p-3 rounded-2xl bg-black/35 border border-white/10;
+    }
+
+    .goal-row__left {
+        @apply flex items-center gap-3 min-w-0;
+    }
+
+    .goal-row__name {
+        @apply text-[10px] truncate;
+    }
+
+    .goal-row__time {
+        @apply text-[9px] opacity-80 mt-1;
+    }
+
+    .goal-row__badge {
+        @apply text-[9px] px-3 py-2 rounded-2xl;
+        @apply bg-white/5 border border-white/10;
+        @apply whitespace-nowrap;
+    }
+
+    .avatar-wrap {
+        @apply relative;
+    }
+
+    .avatar {
+        @apply w-12 h-12 rounded-2xl object-cover bg-white/10 border border-white/10;
+    }
+
+    .crown {
+        @apply absolute -top-2 -right-2;
+        @apply w-6 h-6 rounded-full grid place-items-center;
+        @apply bg-amber-400 text-black;
+        @apply border-2 border-black;
+    }
+}

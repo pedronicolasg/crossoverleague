@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="pt-br">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Crossover League</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        
+        <link rel="stylesheet" href="app.css" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    </head>
+
+    <body
+        class="bg-black text-zinc-100 font-press overflow-hidden"
+        x-data="uiRetro()"
+        x-init="init()"
+    >
+        <canvas id="game" class="block w-screen h-screen"></canvas>
+
+        <!-- =========================================================
+        HUD DO PLACAR
+       ========================================================= -->
+        <header
+            x-show="state==='playing'"
+            x-transition.opacity
+            class="fixed top-3 left-1/2 -translate-x-1/2 z-20"
+        >
+            <div class="hud-mini">
+                <div class="hud-mini__team">
+                    <img class="hud-mini__logo" :src="teamA.logo" alt="" />
+                    <span
+                        class="hud-mini__name hidden sm:inline"
+                        x-text="teamA.name"
+                    ></span>
+                </div>
+
+                <span class="hud-mini__sep">|</span>
+
+                <div class="hud-mini__score">
+                    <span x-text="scoreA"></span>
+                    <span class="opacity-80 mx-1">x</span>
+                    <span x-text="scoreB"></span>
+                </div>
+
+                <span class="hud-mini__sep">|</span>
+
+                <div class="hud-mini__team justify-end">
+                    <span
+                        class="hud-mini__name hidden sm:inline text-right"
+                        x-text="teamB.name"
+                    ></span>
+                    <img class="hud-mini__logo" :src="teamB.logo" alt="" />
+                </div>
+
+                <div class="hud-mini__time">
+                    <i class="fa-regular fa-clock mr-2"></i>
+                    <span x-text="clock"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- =========================================================
+        HUD DO GAMEMODE
+            ========================================================= -->
+        <div
+            x-show="state==='playing'"
+            x-transition.opacity
+            class="fixed top-3 right-3 z-20"
+        >
+            <div class="hud-mode">
+                <i class="fa-solid fa-gamepad mr-2"></i>
+                <span x-text="modeLabel"></span>
+                <template x-if="mode==='goals'">
+                    <span class="ml-2 opacity-90"
+                        >• <b x-text="goalTarget"></b
+                    ></span>
+                </template>
+                <template x-if="mode==='time'">
+                    <span class="ml-2 opacity-90"
+                        >• <b x-text="timeLimitMin"></b>m</span
+                    >
+                </template>
+            </div>
+        </div>
+
+        <!-- =========================================================
+        TELA INICIAL
+       ========================================================= -->
+        <section
+            x-show="screen==='splash'"
+            x-transition.opacity
+            class="fixed inset-0 z-30 grid place-items-center"
+        >
+            <div
+                class="absolute inset-0 bg-cover bg-center"
+                style="
+                    background-image: url(&quot;assets/images/UI/background.png&quot;);
+                "
+            ></div>
+
+            <div class="absolute inset-0 bg-black/55"></div>
+
+            <div class="relative w-[min(980px,92vw)] px-4">
+                <div class="retro-title-box">
+                    <div
+                        class="flex items-center justify-between gap-3 flex-wrap"
+                    >
+                        <div class="flex items-center gap-3">
+                            <div class="badge-neo">
+                                <i class="fa-solid fa-futbol"></i>
+                            </div>
+                            <div>
+                                <div class="text-xl sm:text-2xl leading-tight">
+                                    CROSSOVER LEAGUE
+                                </div>
+                                <div class="text-xs opacity-80 mt-2">
+                                    A LIGA MAIS IMPROVÁVEL DA WEB
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            class="hidden sm:flex items-center gap-3 text-[10px] opacity-85"
+                        >
+                            <span class="pill">V 1.0</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-center">
+                        <button
+                            class="btn-arcade btn-arcade--xl"
+                            @click="screen='config'"
+                        >
+                            <i class="fa-solid fa-play mr-3"></i>
+                            PLAY
+                        </button>
+                    </div>
+
+                    <div
+                        class="mt-10 text-center text-[10px] opacity-80 leading-relaxed"
+                    >
+                        Desenvolvido por <a href="https://github.com/pedronicolasg/crossover-league" target="_blank"><b>Pedro Nícolas Gomes de Souza</b></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+        MENU DE CONFIGURAÇÃO
+        ========================================================= -->
+        <section
+            x-show="screen==='config'"
+            x-transition.opacity
+            class="fixed inset-0 z-30 overflow-auto"
+        >
+            <div class="min-h-screen bg-black/80 backdrop-blur-md p-4 sm:p-6">
+                <div class="mx-auto w-[min(980px,94vw)]">
+                    <div class="neo-header neo-header--sticky">
+                        <div class="flex items-center gap-3">
+                            <div class="badge-neo">
+                                <i class="fa-solid fa-sliders"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-base sm:text-lg truncate">
+                                    CONFIGURAR PARTIDA
+                                </div>
+                                <div
+                                    class="text-[10px] opacity-80 mt-2 leading-relaxed"
+                                >
+                                    WASD/Setas • Shift Sprint • Segure Espaço
+                                    para carregar • R Reset
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <button
+                                class="btn-arcade btn-arcade--ghost"
+                                @click="screen='splash'"
+                            >
+                                <i class="fa-solid fa-arrow-left mr-2"></i>
+                                Voltar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 grid gap-4">
+                        <div class="neo-panel neo-panel--stack">
+                            <div class="neo-panel__title neo-panel__title--big">
+                                <div class="flex items-center gap-3">
+                                    <span class="step-tag">1</span>
+                                    <span>ESCOLHER TIMES</span>
+                                </div>
+                                <div class="neo-hint">
+                                    <i
+                                        class="fa-solid fa-arrows-left-right mr-2"
+                                    ></i>
+                                    Selecione o seu time e o adversário
+                                </div>
+                            </div>
+
+                            <div
+                                class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4"
+                            >
+                                <div class="neo-card neo-card--panel">
+                                    <div class="neo-card__head">
+                                        <i class="fa-solid fa-user mr-2"></i>
+                                        Seu time
+                                    </div>
+
+                                    <div
+                                        class="mt-3 team-list max-h-[340px] overflow-auto pr-1"
+                                    >
+                                        <template
+                                            x-for="t in teams"
+                                            :key="t.id"
+                                        >
+                                            <button
+                                                class="team-item"
+                                                :class="{'team-item--active': teamAId===t.id}"
+                                                @click="selectTeamA(t.id)"
+                                                type="button"
+                                            >
+                                                <img
+                                                    class="team-item__logo"
+                                                    :src="t.logo"
+                                                    alt=""
+                                                />
+                                                <div class="min-w-0 text-left">
+                                                    <div
+                                                        class="team-item__name"
+                                                        x-text="t.name"
+                                                    ></div>
+                                                    <div
+                                                        class="team-item__id"
+                                                        x-text="t.id"
+                                                    ></div>
+                                                </div>
+                                                <i
+                                                    class="fa-solid fa-check team-item__check"
+                                                ></i>
+                                            </button>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <div class="neo-card neo-card--panel">
+                                    <div class="neo-card__head">
+                                        <i class="fa-solid fa-robot mr-2"></i>
+                                        Time da CPU
+                                    </div>
+
+                                    <div
+                                        class="mt-3 team-list max-h-[340px] overflow-auto pr-1"
+                                    >
+                                        <template
+                                            x-for="t in teams"
+                                            :key="t.id"
+                                        >
+                                            <button
+                                                class="team-item"
+                                                :class="{
+                              'team-item--active': teamBId===t.id,
+                              'opacity-35 pointer-events-none': teamAId===t.id
+                            }"
+                                                @click="selectTeamB(t.id)"
+                                                type="button"
+                                            >
+                                                <img
+                                                    class="team-item__logo"
+                                                    :src="t.logo"
+                                                    alt=""
+                                                />
+                                                <div class="min-w-0 text-left">
+                                                    <div
+                                                        class="team-item__name"
+                                                        x-text="t.name"
+                                                    ></div>
+                                                    <div
+                                                        class="team-item__id"
+                                                        x-text="t.id"
+                                                    ></div>
+                                                </div>
+                                                <i
+                                                    class="fa-solid fa-check team-item__check"
+                                                ></i>
+                                            </button>
+                                        </template>
+                                    </div>
+
+                                    <div
+                                        class="mt-3 text-[10px] opacity-80 leading-relaxed"
+                                    >
+                                        CPU escolhe elenco e uniformes
+                                        aleatórios.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="neo-panel neo-panel--stack">
+                            <div class="neo-panel__title neo-panel__title--big">
+                                <div class="flex items-center gap-3">
+                                    <span class="step-tag">2</span>
+                                    <span>SEU TIME</span>
+                                </div>
+                                <div class="neo-hint">
+                                    <i
+                                        class="fa-solid fa-people-group mr-2"
+                                    ></i>
+                                    Defina uniforme, jogadores e posições
+                                </div>
+                            </div>
+
+                            <div class="mt-4 grid gap-3">
+                                <div class="neo-field">
+                                    <label class="neo-label">
+                                        <i class="fa-solid fa-shirt mr-2"></i
+                                        >Uniforme (time A)
+                                    </label>
+                                    <select class="neo-select" x-model="kitA">
+                                        <option value="A">Opção A</option>
+                                        <option value="B">Opção B</option>
+                                    </select>
+                                    <div class="text-[10px] opacity-80 mt-2">
+                                        Goleiros usam o uniforme oposto
+                                        automaticamente.
+                                    </div>
+                                </div>
+
+                                <div class="neo-field">
+                                    <div
+                                        class="flex items-center justify-between gap-2"
+                                    >
+                                        <label class="neo-label m-0">
+                                            <i
+                                                class="fa-solid fa-user-ninja mr-2"
+                                            ></i
+                                            >Escolher seu jogador
+                                        </label>
+
+                                        <button
+                                            class="btn-arcade btn-arcade--ghost btn-arcade--sm"
+                                            @click="randomizeA()"
+                                            type="button"
+                                        >
+                                            <i class="fa-solid fa-dice mr-2"></i
+                                            >Randomizar
+                                        </button>
+                                    </div>
+
+                                    <div
+                                        class="mt-3 roster-grid roster-grid--compact"
+                                    >
+                                        <template
+                                            x-for="p in rosterAFiltered"
+                                            :key="p.id"
+                                        >
+                                            <button
+                                                class="roster-card"
+                                                :class="{'roster-card--active': humanPlayerId===p.id}"
+                                                @click="humanPlayerId=p.id"
+                                                type="button"
+                                            >
+                                                <img
+                                                    class="roster-card__img"
+                                                    :src="playerImg(teamAId, kitA, p.id)"
+                                                    alt=""
+                                                    loading="lazy"
+                                                />
+                                                <div
+                                                    class="roster-card__name"
+                                                    x-text="p.name"
+                                                ></div>
+                                                <div
+                                                    class="roster-card__meta"
+                                                    x-text="p.pref"
+                                                ></div>
+                                            </button>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <div class="neo-field">
+                                    <label class="neo-label">
+                                        <i
+                                            class="fa-solid fa-diagram-project mr-2"
+                                        ></i>
+                                        Definir posições (CPU do seu time)
+                                    </label>
+
+                                    <div
+                                        class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3"
+                                    >
+                                        <div>
+                                            <div
+                                                class="text-[10px] opacity-80 mb-2"
+                                            >
+                                                LB
+                                            </div>
+                                            <select
+                                                class="neo-select"
+                                                x-model="pickLB"
+                                            >
+                                                <template
+                                                    x-for="p in rosterAFiltered"
+                                                    :key="p.id"
+                                                >
+                                                    <option
+                                                        :value="p.id"
+                                                        x-text="p.name"
+                                                    ></option>
+                                                </template>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <div
+                                                class="text-[10px] opacity-80 mb-2"
+                                            >
+                                                RB
+                                            </div>
+                                            <select
+                                                class="neo-select"
+                                                x-model="pickRB"
+                                            >
+                                                <template
+                                                    x-for="p in rosterAFiltered"
+                                                    :key="p.id"
+                                                >
+                                                    <option
+                                                        :value="p.id"
+                                                        x-text="p.name"
+                                                    ></option>
+                                                </template>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <div
+                                                class="text-[10px] opacity-80 mb-2"
+                                            >
+                                                DM
+                                            </div>
+                                            <select
+                                                class="neo-select"
+                                                x-model="pickDM"
+                                            >
+                                                <template
+                                                    x-for="p in rosterAFiltered"
+                                                    :key="p.id"
+                                                >
+                                                    <option
+                                                        :value="p.id"
+                                                        x-text="p.name"
+                                                    ></option>
+                                                </template>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2"
+                                    >
+                                        <div class="mini-slot">
+                                            <div class="mini-slot__tag">
+                                                Você
+                                            </div>
+                                            <img
+                                                class="mini-slot__img"
+                                                :src="playerImg(teamAId, kitA, humanPlayerId)"
+                                                alt=""
+                                            />
+                                        </div>
+                                        <div class="mini-slot">
+                                            <div class="mini-slot__tag">LB</div>
+                                            <img
+                                                class="mini-slot__img"
+                                                :src="playerImg(teamAId, kitA, pickLB)"
+                                                alt=""
+                                            />
+                                        </div>
+                                        <div class="mini-slot">
+                                            <div class="mini-slot__tag">RB</div>
+                                            <img
+                                                class="mini-slot__img"
+                                                :src="playerImg(teamAId, kitA, pickRB)"
+                                                alt=""
+                                            />
+                                        </div>
+                                        <div class="mini-slot">
+                                            <div class="mini-slot__tag">DM</div>
+                                            <img
+                                                class="mini-slot__img"
+                                                :src="playerImg(teamAId, kitA, pickDM)"
+                                                alt=""
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="neo-panel neo-panel--stack">
+                            <div class="neo-panel__title neo-panel__title--big">
+                                <div class="flex items-center gap-3">
+                                    <span class="step-tag">3</span>
+                                    <span>REGRAS</span>
+                                </div>
+                                <div class="neo-hint">
+                                    <i
+                                        class="fa-solid fa-flag-checkered mr-2"
+                                    ></i>
+                                    Defina condição de vitória e dificuldade
+                                </div>
+                            </div>
+
+                            <div class="mt-4 grid gap-3">
+                                <div class="neo-field">
+                                    <label class="neo-label">
+                                        <i
+                                            class="fa-solid fa-flag-checkered mr-2"
+                                        ></i
+                                        >Modo
+                                    </label>
+                                    <select class="neo-select" x-model="mode">
+                                        <option value="goals">Por gols</option>
+                                        <option value="time">Por tempo</option>
+                                    </select>
+                                </div>
+
+                                <template x-if="mode==='goals'">
+                                    <div class="neo-field">
+                                        <label class="neo-label">
+                                            <i
+                                                class="fa-solid fa-bullseye mr-2"
+                                            ></i
+                                            >Encerrar em
+                                        </label>
+                                        <input
+                                            class="neo-input"
+                                            type="number"
+                                            min="1"
+                                            max="99"
+                                            x-model.number="goalTarget"
+                                        />
+                                        <div
+                                            class="text-[10px] opacity-80 mt-2"
+                                        >
+                                            gols
+                                        </div>
+                                    </div>
+                                </template>
+
+                                <template x-if="mode==='time'">
+                                    <div class="neo-field">
+                                        <label class="neo-label">
+                                            <i
+                                                class="fa-solid fa-hourglass-half mr-2"
+                                            ></i
+                                            >Duração
+                                        </label>
+                                        <input
+                                            class="neo-input"
+                                            type="number"
+                                            min="1"
+                                            max="90"
+                                            x-model.number="timeLimitMin"
+                                        />
+                                        <div
+                                            class="text-[10px] opacity-80 mt-2"
+                                        >
+                                            minutos
+                                        </div>
+                                    </div>
+                                </template>
+
+                                <div class="neo-field">
+                                    <label class="neo-label">
+                                        <i class="fa-solid fa-skull mr-2"></i
+                                        >Dificuldade CPU
+                                    </label>
+                                    <select
+                                        class="neo-select"
+                                        x-model="cpuLevel"
+                                    >
+                                        <option value="hard">Hard</option>
+                                        <option value="insane">Insane</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="neo-panel neo-panel--cta">
+                            <div
+                                class="flex flex-col sm:flex-row items-center justify-between gap-3"
+                            >
+                                <div
+                                    class="text-[10px] opacity-80 leading-relaxed"
+                                >
+                                    <i class="fa-solid fa-circle-info mr-2"></i>
+                                    Dica: Economize sua <b>stamina</b>!
+                                </div>
+                                <button
+                                    class="btn-arcade btn-arcade--xl"
+                                    @click="startGame()"
+                                >
+                                    <i class="fa-solid fa-rocket mr-3"></i>
+                                    INICIAR
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+       FIM DE JOGO E STATS DA PARTIDA
+       ========================================================= -->
+        <section
+            x-show="screen==='gameover'"
+            x-transition.opacity
+            class="fixed inset-0 z-30 overflow-auto bg-black/85 backdrop-blur-md"
+        >
+            <div class="min-h-screen p-4 sm:p-6">
+                <div class="mx-auto w-[min(1200px,94vw)]">
+                    <div class="neo-header">
+                        <div
+                            class="flex items-center justify-center w-full gap-4 flex-wrap text-center"
+                        >
+                            <div class="flex items-center gap-3">
+                                <img
+                                    class="hud-logo"
+                                    :src="teamA.logo"
+                                    alt=""
+                                />
+                                <span
+                                    class="hud-name"
+                                    x-text="teamA.name"
+                                ></span>
+                            </div>
+
+                            <span class="hud-divider">|</span>
+
+                            <div class="hud-score text-lg sm:text-xl">
+                                <span x-text="scoreA"></span>
+                                <span class="opacity-80 mx-2">x</span>
+                                <span x-text="scoreB"></span>
+                            </div>
+
+                            <span class="hud-divider">|</span>
+
+                            <div class="flex items-center gap-3">
+                                <span
+                                    class="hud-name"
+                                    x-text="teamB.name"
+                                ></span>
+                                <img
+                                    class="hud-logo"
+                                    :src="teamB.logo"
+                                    alt=""
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div class="neo-panel lg:col-span-6">
+                            <div class="neo-panel__title justify-between">
+                                <div class="flex items-center gap-3">
+                                    <span class="step-tag step-tag--a">A</span>
+                                    <span x-text="teamA.name"></span>
+                                </div>
+                                <div class="pill">
+                                    <i class="fa-solid fa-chart-pie mr-2"></i>
+                                    Posse: <b class="ml-2" x-text="posseA"></b>%
+                                </div>
+                            </div>
+
+                            <div class="mt-4 grid gap-3">
+                                <template x-if="goalsA.length===0">
+                                    <div
+                                        class="neo-card text-[10px] opacity-80"
+                                    >
+                                        Sem gols do Time A.
+                                    </div>
+                                </template>
+
+                                <template x-for="g in goalsA" :key="g.idx">
+                                    <div class="goal-row">
+                                        <div class="goal-row__left">
+                                            <div class="avatar-wrap">
+                                                <img
+                                                    class="avatar"
+                                                    :src="goalPlayerImg('A', g.player)"
+                                                    alt=""
+                                                />
+                                                <div
+                                                    class="crown"
+                                                    x-show="isMvp('A', g.player)"
+                                                >
+                                                    <i
+                                                        class="fa-solid fa-crown"
+                                                    ></i>
+                                                </div>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <div
+                                                    class="goal-row__name"
+                                                    x-text="g.player"
+                                                ></div>
+                                                <div class="goal-row__time">
+                                                    <i
+                                                        class="fa-regular fa-clock mr-2"
+                                                    ></i
+                                                    ><span
+                                                        x-text="g.time"
+                                                    ></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="goal-row__badge">
+                                            <i
+                                                class="fa-solid fa-futbol mr-2"
+                                            ></i
+                                            >GOAL
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div class="neo-panel lg:col-span-6">
+                            <div class="neo-panel__title justify-between">
+                                <div class="flex items-center gap-3">
+                                    <span class="step-tag step-tag--b">B</span>
+                                    <span x-text="teamB.name"></span>
+                                </div>
+                                <div class="pill">
+                                    <i class="fa-solid fa-chart-pie mr-2"></i>
+                                    Posse: <b class="ml-2" x-text="posseB"></b>%
+                                </div>
+                            </div>
+
+                            <div class="mt-4 grid gap-3">
+                                <template x-if="goalsB.length===0">
+                                    <div
+                                        class="neo-card text-[10px] opacity-80"
+                                    >
+                                        Sem gols do Time B.
+                                    </div>
+                                </template>
+
+                                <template x-for="g in goalsB" :key="g.idx">
+                                    <div class="goal-row">
+                                        <div class="goal-row__left">
+                                            <div class="avatar-wrap">
+                                                <img
+                                                    class="avatar"
+                                                    :src="goalPlayerImg('B', g.player)"
+                                                    alt=""
+                                                />
+                                                <div
+                                                    class="crown"
+                                                    x-show="isMvp('B', g.player)"
+                                                >
+                                                    <i
+                                                        class="fa-solid fa-crown"
+                                                    ></i>
+                                                </div>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <div
+                                                    class="goal-row__name"
+                                                    x-text="g.player"
+                                                ></div>
+                                                <div class="goal-row__time">
+                                                    <i
+                                                        class="fa-regular fa-clock mr-2"
+                                                    ></i
+                                                    ><span
+                                                        x-text="g.time"
+                                                    ></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="goal-row__badge">
+                                            <i
+                                                class="fa-solid fa-futbol mr-2"
+                                            ></i
+                                            >GOAL
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-center pb-10">
+                        <button
+                            class="btn-arcade btn-arcade--xl"
+                            @click="backToMenuInitial()"
+                        >
+                            <i class="fa-solid fa-house mr-3"></i>
+                            VOLTAR AO MENU INICIAL
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <script src="assets/teams/data.js"></script>
+        <script src="main.js"></script>
+    </body>
+</html>
